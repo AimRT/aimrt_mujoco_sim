@@ -223,9 +223,10 @@ class PIDTuner:
             try:
                 response_data = json.loads(result.stdout)
                 # 根据proto格式检查返回值
-                if response_data.get("code") == "0":  # 成功
-                    pid_values = response_data.get("value", {})
-                    if pid_values:
+                # Proto3 JSON can omit the zero status and all zero-valued gains.
+                if str(response_data.get("code", 0)) == "0":
+                    pid_values = response_data.get("value")
+                    if isinstance(pid_values, dict):
                         # 直接更新界面上的PID值
                         self.pid_vars["p"].set(f"{float(pid_values.get('p', 0)):.5f}")
                         self.pid_vars["i"].set(f"{float(pid_values.get('i', 0)):.5f}")
