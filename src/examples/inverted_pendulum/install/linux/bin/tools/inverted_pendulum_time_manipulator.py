@@ -25,7 +25,7 @@ class URLApp:
         self.executor_name_entry.pack()
 
         self.discrete_values = [0, 1 / 8, 1 / 4, 1 / 2, 1, 2, 4, 8]
-        self.slider_value = tk.DoubleVar()
+        self.slider_value = tk.DoubleVar(value=self.discrete_values.index(1))
         self.slider = ttk.Scale(root, from_=0, to=len(self.discrete_values) - 1,
                                 orient='horizontal', length=200,
                                 variable=self.slider_value, command=self.update_slider_value)
@@ -33,7 +33,8 @@ class URLApp:
 
         self.create_scale_labels(root)
 
-        self.current_value_label = tk.Label(root, text="Current Value: 1")
+        self.current_value_label = tk.Label(root)
+        self.update_slider_value()
         self.current_value_label.pack()
 
         self.toggle_button = ttk.Checkbutton(root, text="Start", command=self.toggle)
@@ -60,6 +61,7 @@ class URLApp:
         self.executor_name_entry.config(state='disabled' if self.locked else 'normal')
 
         if self.locked:
+            self.last_slider_value = None
             self.start_thread()
 
     def start_thread(self):
