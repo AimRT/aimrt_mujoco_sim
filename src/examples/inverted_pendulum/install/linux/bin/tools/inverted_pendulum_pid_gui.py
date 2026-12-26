@@ -4,6 +4,7 @@
 import tkinter as tk
 from tkinter import ttk
 import json
+import math
 import subprocess
 
 
@@ -128,8 +129,8 @@ class PIDTuner:
     def validate_step_size(self):
         """validate step size"""
         try:
-            value = float(self.step_var.get())
-            if value <= 0:
+            value = round(float(self.step_var.get()), 5)
+            if not math.isfinite(value) or value <= 0:
                 raise ValueError
             self.step_var.set(f"{value:.5f}")
         except ValueError:
@@ -137,11 +138,9 @@ class PIDTuner:
 
     def get_step_size(self):
         """get step size"""
-        try:
-            return float(self.step_var.get())
-        except ValueError:
-            self.step_var.set("0.100")
-            return 0.1
+        # The +/- buttons can be clicked before Return validates the entry.
+        self.validate_step_size()
+        return float(self.step_var.get())
 
     def adjust_value(self, var, direction):
         """adjust value"""
