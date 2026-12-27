@@ -7,7 +7,6 @@ import threading
 import http.client
 import urllib.parse
 import json
-import time
 
 
 class URLApp:
@@ -61,19 +60,25 @@ class URLApp:
 
         if self.locked:
             self.start_thread()
+        else:
+            self.stop_monitor.set()
 
     def start_thread(self):
-        thread = threading.Thread(target=self.monitor_slider)
+        # A rapid restart must not revive the previous polling loop.
+        self.stop_monitor = threading.Event()
+        thread = threading.Thread(target=self.monitor_slider, args=(self.stop_monitor,))
         thread.daemon = True
         thread.start()
 
-    def monitor_slider(self):
-        while self.locked:
+    def monitor_slider(self, stop):
+        while not stop.is_set():
             current_value = self.slider_value.get()
+            if stop.is_set():
+                break
             if current_value != self.last_slider_value:
                 self.last_slider_value = current_value
                 self.send_request(current_value)
-            time.sleep(0.5)
+            stop.wait(0.5)
 
     def send_request(self, value):
         url = self.url_entry.get()
