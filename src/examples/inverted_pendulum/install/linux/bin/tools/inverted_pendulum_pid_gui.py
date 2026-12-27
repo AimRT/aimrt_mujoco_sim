@@ -4,6 +4,7 @@
 import tkinter as tk
 from tkinter import ttk
 import json
+import math
 import subprocess
 
 
@@ -172,11 +173,15 @@ class PIDTuner:
         for key, var in self.pid_vars.items():
             try:
                 value = float(var.get())
-                var.set(f"{value:.5f}")
+                if not math.isfinite(value):
+                    raise ValueError
                 params["value"][key] = value
             except ValueError:
-                var.set("0.000")
-                params["value"][key] = 0.0
+                print(f"Invalid PID parameter {key}: enter a finite number")
+                return
+
+        for key, var in self.pid_vars.items():
+            var.set(f"{params['value'][key]:.5f}")
 
         print("\nApplied Parameters:")
         print(json.dumps(params, indent=2))
